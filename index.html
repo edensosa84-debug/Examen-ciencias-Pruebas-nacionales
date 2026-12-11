@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen de Ciencias Naturales</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f9;color:#333;max-width:800px;margin:30px auto;padding:15px}
+.contenedor{background:#fff;padding:25px;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,.1)}
+h1{text-align:center;color:#2c3e50;margin-bottom:5px}
+.inst{text-align:center;color:#555;font-size:14px;margin-bottom:20px}
+.datos{margin-bottom:20px;padding-bottom:15px;border-bottom:2px solid #ecf0f1}
+.datos input{width:100%;padding:10px;margin-top:5px;border:1px solid #ccc;border-radius:5px;box-sizing:border-box}
+.pregunta{margin-bottom:18px;padding:15px;border-radius:6px;background:#fafafa;border-left:4px solid #bdc3c7}
+.pregunta p{font-weight:bold;margin:0 0 10px}
+.opcion{display:block;margin:6px 0;cursor:pointer}
+.fb{margin-top:8px;font-weight:bold;font-size:14px}
+#btnEnviar{display:block;width:100%;padding:16px;background:#2980b9;color:#fff;border:none;border-radius:6px;font-size:18px;font-weight:bold;cursor:pointer;margin-top:25px}
+#btnEnviar:hover{background:#1f6391}
+#resultado{margin-top:25px;padding:20px;border-radius:6px;display:none;line-height:1.6;font-size:16px}
+</style>
+</head>
+<body>
+<div class="contenedor">
+<h1>Examen de Ciencias Naturales</h1>
+<p class="inst">Cada pregunta consta de cuatro opciones, de las cuales UNA SOLA OPCIÓN ES LA CORRECTA.</p>
+<form id="formularioExamen">
+<div class="datos">
+<label for="nombre"><strong>Nombre completo del estudiante:</strong></label>
+<input type="text" id="nombre" placeholder="Escribe tu nombre aquí..." required>
+</div>
+<div id="listaPreguntas"></div>
+<button type="submit" id="btnEnviar">Enviar Examen y Clasificar</button>
+</form>
+<div id="resultado"></div>
+</div>
+<script>
+const P=[
+{t:"1. Un estudiante lanza una pelota y observa que esta cambia su dirección y velocidad al chocar con una pared. ¿Cuál de las siguientes magnitudes permite explicar mejor este comportamiento físico?",o:{a:"Masa",b:"Temperatura",c:"Tiempo",d:"Velocidad"},c:"d"},
+{t:"2. Durante un experimento, una persona empuja un carrito con una fuerza constante. ¿Cuál es la unidad correcta para expresar esa fuerza según el Sistema Internacional?",o:{a:"Newton",b:"Kilogramo",c:"Metro",d:"Vatio"},c:"a"},
+{t:"3. Al encender una bombilla, se produce luz a partir de energía eléctrica. ¿Cuál es la unidad adecuada para medir esa energía transformada?",o:{a:"Joule",b:"Watt",c:"Volt",d:"Ohm"},c:"a"},
+{t:"4. En una discusión sobre sostenibilidad, un estudiante afirma que la energía no desaparece, solo cambia de forma. ¿Qué ley de la termodinámica respalda esta afirmación?",o:{a:"Primera ley",b:"Segunda ley",c:"Tercera ley",d:"Ley de conservación de la masa"},c:"a"},
+{t:"5. Un generador eólico transforma el movimiento del viento en energía eléctrica. ¿Qué propiedad física permite explicar esta transformación?",o:{a:"Velocidad",b:"Desplazamiento",c:"Energía",d:"Trayectoria"},c:"c"},
+{t:"6. En una carrera, un atleta recorre 100 metros en 10 segundos. ¿Qué concepto describe este cambio de posición a lo largo del tiempo?",o:{a:"Energía",b:"Movimiento",c:"Trayectoria",d:"Velocidad"},c:"d"},
+{t:"7. Un satélite describe un camino curvo alrededor de la Tierra. ¿Cómo se llama este recorrido que define su posición en el espacio?",o:{a:"Trayectoria",b:"Aceleración",c:"Fuerza",d:"Gravitación"},c:"a"},
+{t:"8. Cuando un autobús frena bruscamente, los pasajeros tienden a seguir moviéndose hacia adelante. ¿Qué ley física explica este fenómeno?",o:{a:"La relación entre fuerza y aceleración.",b:"La tendencia de un objeto a resistir cambios en su estado de movimiento.",c:"La acción y reacción entre dos cuerpos.",d:"La cantidad de fuerza necesaria para mover un objeto."},c:"b"},
+{t:"9. Si empujas dos carritos con la misma fuerza, pero uno tiene más masa que el otro, ¿cuál de las siguientes afirmaciones es correcta?",o:{a:"La aceleración disminuye si la masa del objeto aumenta.",b:"La aceleración permanece constante sin importar la masa del objeto.",c:"La aceleración aumenta si la masa del objeto disminuye.",d:"La aceleración no se ve afectada por la masa del objeto."},c:"a"},
+{t:"10. Cuando pateas una pelota, esta ejerce una fuerza igual y opuesta sobre tu pie. ¿Qué principio es?",o:{a:"Un cuerpo en reposo permanece en reposo",b:"Fuerza y aceleración son proporcionales",c:"Acción y reacción son iguales y opuestas",d:"Fuerza y reacción son independientes"},c:"c"},
+{t:"11. Una célula presenta una pared celular rígida, cloroplastos y una gran vacuola central. Con base en estas características, ¿cómo se clasifica?",o:{a:"Animal",b:"Vegetal",c:"Bacteriana",d:"Fúngica"},c:"b"},
+{t:"12. Una célula carece de núcleo definido y su ADN está libre en el citoplasma. ¿Qué tipo de célula es?",o:{a:"Eucariota",b:"Procariota",c:"Vegetal",d:"Animal"},c:"b"},
+{t:"13. Al conectar una batería a una bombilla, esta se enciende. ¿Qué fenómeno permite explicar el flujo de electrones que produce esta iluminación?",o:{a:"Densidad",b:"Electricidad",c:"Presión",d:"Energía cinética"},c:"b"},
+{t:"14. Un estudiante mide la diferencia de potencial entre los extremos de un conductor y obtiene 9 V. ¿Qué magnitud está midiendo?",o:{a:"Intensidad de corriente",b:"Resistencia",c:"Voltaje",d:"Potencia"},c:"c"},
+{t:"15. Al usar un cable delgado y largo en un circuito, la bombilla enciende con menos intensidad. ¿Qué propiedad del material explica esta pérdida de intensidad?",o:{a:"Densidad",b:"Conductividad",c:"Resistencia",d:"Corriente"},c:"c"},
+{t:"16. Si un circuito tiene una resistencia de 4 ohmios y se le aplica una tensión de 12 V, ¿cuál es la corriente que lo atraviesa, según la Ley de Ohm?",o:{a:"3 A",b:"8 A",c:"16 A",d:"0.33 A"},c:"a"},
+{t:"17. Un estudiante observa que un objeto flota en el agua, pero se hunde en aceite. ¿Qué propiedad del fluido permite explicar esta diferencia de comportamiento?",o:{a:"Viscosidad",b:"Temperatura",c:"Densidad",d:"Presión"},c:"c"},
+{t:"18. Al sumergir una jeringa vacía en agua y empujar el émbolo, el líquido asciende por el tubo. ¿Qué principio explica este comportamiento de los fluidos?",o:{a:"Ley de Ohm",b:"Ley de Arquímedes",c:"Principio de Pascal",d:"Ley de Hooke"},c:"c"},
+{t:"19. ¿Qué partícula subatómica tiene carga negativa y se encuentra girando alrededor del núcleo del átomo?",o:{a:"Protón",b:"Neutrón",c:"Electrón",d:"Positrón"},c:"c"},
+{t:"20. ¿Cuál es la definición correcta del átomo?",o:{a:"Partícula con carga negativa",b:"Unidad básica de la materia",c:"Molécula",d:"Compuesto químico"},c:"b"}
+];
+const cont=document.getElementById('listaPreguntas');
+P.forEach((item,i)=>{
+const n=i+1;let ops='';
+for(let l in item.o){ops+=`<label class="opcion"><input type="radio" name="p${n}" value="${l}" ${l==='a'?'required':''}> ${l}) ${item.o[l]}</label>`;}
+cont.innerHTML+=`<div class="pregunta" id="b-${n}"><p>${item.t}</p>${ops}<div class="fb" id="f-${n}"></div></div>`;
+});
+document.getElementById('formularioExamen').addEventListener('submit',function(e){
+e.preventDefault();
+const nom=document.getElementById('nombre').value.trim();let ok=0;
+P.forEach((item,i)=>{
+const n=i+1,sel=document.querySelector(`input[name="p${n}"]:checked`).value,b=document.getElementById(`b-${n}`),f=document.getElementById(`f-${n}`);
+if(sel===item.c){ok++;b.style.borderLeftColor='#27ae60';b.style.background='#eafaf1';f.style.color='#1e8449';f.textContent='✓ ¡Correcto!';}
+else{b.style.borderLeftColor='#c0392b';b.style.background='#fdedec';f.style.color='#922b21';f.textContent=`✗ Incorrecto. Correcta: ${item.c}) ${item.o[item.c]}`;}
+});
+const nota=Math.round((ok/P.length)*100);
+let cla=nota>=90?'Excelente / Sobresaliente':nota>=70?'Aprobado / Bueno':'Reprobado / Necesita reforzar';
+let bg=nota>=90?'#d4edda':nota>=70?'#d1ecf1':'#f8d7da';
+let tc=nota>=90?'#155724':nota>=70?'#0c5460':'#721c24';
+const r=document.getElementById('resultado');
+r.style.display='block';r.style.background=bg;r.style.color=tc;
+r.innerHTML=`<strong>Resultados del Examen</strong><br>Estudiante: ${nom}<br>Aciertos: ${ok} de ${P.length}<br>Calificación: ${nota} / 100 puntos<br>Clasificación: <strong>${cla}</strong>`;
+document.querySelectorAll('#formularioExamen input').forEach(x=>x.disabled=true);
+const btn=document.getElementById('btnEnviar');btn.disabled=true;btn.style.background='#95a5a6';btn.textContent='Examen Enviado';
+});
+</script>
+</body>
+</html>
